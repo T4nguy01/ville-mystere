@@ -1,3 +1,23 @@
-<!doctype html><html lang="fr"><head><title>Connexion - Ville Mystère</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#222;background:#fff}@media(prefers-color-scheme:dark){body{background:#111;color:#eee}a{color:#8ab4ff}}</style></head><body>
-<h1>Connexion terminée</h1><p>Tu peux fermer cette page.</p>
+<!doctype html><html lang="fr"><head><title>Connexion - Ville Mystère</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#222;background:#fff}@media(prefers-color-scheme:dark){body{background:#111;color:#eee}a{color:#8ab4ff}}textarea{width:100%%;min-height:6rem;font:inherit;font-size:.9rem}</style></head><body>
+<h1>Connexion terminée</h1>
+<p id="msg">Vérification en cours…</p>
+<div id="out" hidden>
+<p>Copie cette ligne et colle-la dans le terminal du serveur (elle ne sert qu'une fois) :</p>
+<textarea id="cmd" readonly></textarea>
+<p><button id="copy" type="button">Copier</button></p>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const pk = JSON.parse(sessionStorage.getItem("vm_pkce") || "null");
+const msg = document.getElementById("msg");
+if (q.get("error")) { msg.textContent = "Autorisation refusée ou annulée. Tu peux fermer cette page."; }
+else if (!pk || !q.get("code") || q.get("state") !== pk.state) { msg.textContent = "Connexion non vérifiée : relance le bouton depuis la page d'accueil."; }
+else {
+  msg.textContent = "Connexion reçue. Le serveur doit encore finir l'échange.";
+  document.getElementById("out").hidden = false;
+  document.getElementById("cmd").value = "python3 tiktok_auth.py echange-manuel " + q.get("code") + " " + pk.verifier;
+  document.getElementById("copy").addEventListener("click", () => navigator.clipboard.writeText(document.getElementById("cmd").value));
+  sessionStorage.removeItem("vm_pkce");
+}
+</script>
 </body></html>
